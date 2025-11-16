@@ -78,6 +78,8 @@ void MainWindow::onResetButtonPressed()
 
 void MainWindow::addDemoPoints()
 {
+    // std::vector<QPointF> new_demo_points = {};
+    // new_demo_points.reserve(25);
     racer_line_->resetData();
 
     QPointF random_point = {0.0, 0.0};

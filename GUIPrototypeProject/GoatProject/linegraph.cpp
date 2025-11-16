@@ -8,12 +8,14 @@ LineGraph::LineGraph(QWidget *parent)
 
 void LineGraph::addDataPoint(QPointF p)
 {
+    // If the new data point is the first one or if it is already
+    // "next", just push it to the end of datapoints_.
     if(datapoints_.empty() || p.x() > datapoints_.back().x()){
         datapoints_.push_back(p);
         return;
     }
 
-    // Do a binary search and insert new value according to it's x component.
+    // Do a binary search and insert new value according to it's x value.
     // If new x value equals some old one, the value is replaced.
     size_t search_bottom = 0;
     size_t search_top = datapoints_.size()-1;
@@ -33,10 +35,14 @@ void LineGraph::addDataPoint(QPointF p)
         if(x_at_ix < p.x()) search_bottom = search_ix;
         else if(x_at_ix > p.x()) search_top = search_ix;
     }
+
+    // Check if new point should be first, and that pre-existing x-values are replaced.
     if(p.x() < datapoints_[search_bottom].x()) datapoints_.insert(datapoints_.begin(), p);
     else if(p.x() == datapoints_[search_bottom].x()) datapoints_[search_bottom] = p;
     else if(p.x() == datapoints_[search_ix].x()) datapoints_[search_ix] = p;
     else if(p.x() == datapoints_[search_top].x()) datapoints_[search_top] = p;
+
+    // If all is right, insert new point in it's proper place.
     else datapoints_.insert(datapoints_.begin() + search_top, p);
 }
 
@@ -49,10 +55,11 @@ void LineGraph::resetData(std::vector<QPointF>* new_data)
     datapoints_.swap(*new_data);
     if(datapoints_.empty()) return;
 
+    // comparison lambda for QPointF x-values
     auto cmp = [](const QPointF& a, const QPointF& b)->bool { return a.x() < b.x(); };
 
+    // Make sure new data is sorted by x. If not, sort it.
     if(std::is_sorted(datapoints_.begin(), datapoints_.end(), cmp)) return;
-
     std::sort(datapoints_.begin(), datapoints_.end(), cmp);
 }
 
@@ -92,24 +99,24 @@ void LineGraph::setGridSize(double x_step, double y_step)
     y_step_ = y_step;
 }
 
-double LineGraph::sampleAt(double t) const
+double LineGraph::sampleAt(double x) const
 {
     // If no points, not sampleable.
     if(datapoints_.size() == 0) return UNDEF;
 
     // If t comes before first point, not sampleable.
-    if(t < datapoints_[0].x()) return UNDEF;
+    if(x < datapoints_[0].x()) return UNDEF;
 
     // If just one point,
     if(datapoints_.size() == 1){
-        if(t == datapoints_[0].x()) return datapoints_[0].y(); // sampleable only if exactly there.
+        if(x == datapoints_[0].x()) return datapoints_[0].y(); // sampleable only if exactly there.
         return UNDEF;
     }
 
     // Try to find the two QPointFs between which t lies.
     size_t i = 0;
     for(i = 0; i < datapoints_.size()-1; i++){
-        if(t <= datapoints_[i].x()) break;
+        if(x <= datapoints_[i].x()) break;
     }
     // If no such pair exists, not sampleable (t is past data range)
     if(i == datapoints_.size()) return UNDEF;
@@ -119,7 +126,7 @@ double LineGraph::sampleAt(double t) const
     QPointF p2 = datapoints_[i];
 
     // Lerp between those points.
-    double lerp_t = (t - p1.x())/(p2.x()-p1.x());
+    double lerp_t = (x - p1.x())/(p2.x()-p1.x());
     QPointF lerp_point = p1 + lerp_t*(p2-p1);
     return lerp_point.y();
 }
@@ -143,6 +150,11 @@ QSizeF LineGraph::rangeX() const
 QSizeF LineGraph::rangeY() const
 {
     return {y_min_, y_max_};
+}
+
+QSizeF LineGraph::gridSize() const
+{
+    return {x_step_, y_step_};
 }
 
 size_t LineGraph::dataCount() const
@@ -236,6 +248,8 @@ void LineGraph::drawLine(QPainter& p)
     QPointF p1{0,0};
     QPointF p2{0,0};
     for(size_t i = 0; i < datapoints_.size()-1; i++){
+        // Graph cannot be drawn based on the raw values in datapoints_.
+        // Each point pair must be converted to screen space by toLocal.
         p1 = toLocal(datapoints_[i]);
         p2 = toLocal(datapoints_[i+1]);
         p.drawLine(p1,p2);
@@ -245,17 +259,18 @@ void LineGraph::drawLine(QPainter& p)
 QPointF LineGraph::toLocal(const QPointF &p)
 {
     // "normalize" x and y. If these values are in the range [0,1], then
-    // x and y are within the bounds of the graph. Otherwise, they are not.
+    // x and y are within the visible range of the graph. Otherwise, they are not.
     double x_norm = 0.0;
     if(x_min_ != x_max_) x_norm = (p.x() - x_min_)/(x_max_ - x_min_);
     double y_norm = 0.0;
     if(y_min_ != y_max_) y_norm = (p.y() - y_min_)/(y_max_ - y_min_);
 
-    // Scaling the normalized x and y by the current dimensions of the widget..
+    // Scaling the normalized x and y by the current dimensions of the widget.
     QRect geom = geometry();
     double x_local = x_norm * geom.width();
     double y_local = y_norm * geom.height();
 
+    // This process yields x and y values relative to the size of the widget.
     return QPointF{x_local, y_local};
 }
 
@@ -263,7 +278,10 @@ double LineGraph::wrapToRangeF(double val, double range_a, double range_b)
 {
     double range_len = range_b - range_a;
     if(range_len == 0) return 0.0;
+
+    // "Which multiple of [a,b] first reachers val?"
     double multiplier = std::ceil(val/range_len);
+    // Reduce val by that amount. This "wraps" it to be close to [a,b].
     double wrapped = val - multiplier * range_len;
     return wrapped;
 }

@@ -5,6 +5,17 @@
 #include <vector>
 #include <QPainter>
 
+/*
+    Author: Patrik Reitkivi
+    St.num: 151106280
+
+    LineGraph is a specialized QWidget that contains data for a real-valued line graph,
+    and displays it according to a specified 2D-range.
+    Basically, it's a very simple line graph widget.
+    Serves as a base class for RacerGraph.
+*/
+
+// Error value for when trying to sample the graph incorrectly.
 const double UNDEF = std::numeric_limits<double>::max();
 
 class LineGraph : public QWidget
@@ -13,37 +24,68 @@ class LineGraph : public QWidget
 public:
     explicit LineGraph(QWidget *parent = nullptr);
 
-    // Methods for controlling data and range
+    // METHODS FOR CONTROLLING DATA AND RANGE
+
+    // Insert new data point into graph while respecting ordering.
+    // If added data point has same x-value as some pre-existing point,
+    // the new value overwrites the old one.
     void addDataPoint(QPointF p);
+
+    // clear data or exchange all data points with new_data
     void resetData(std::vector<QPointF>* new_data = nullptr);
+
+    // Control visible range of graph
     void setRange(double x_min, double x_max, double y_min, double y_max);
     void setRangeX(double x_min, double x_max);
     void setRangeY(double y_min, double y_max);
+
+    // Automatically change visible range to fit the graph.
+    // x_margin and y_margin will add extra padding as desired.
     void fitGraph(double x_margin = 0.0, double y_margin = 0.0);
+
+    // Set the dimensions of the grid cells.
+    // if x_step or y_step is non-positive, the corresponding grid
+    // lines will be disabled.
     void setGridSize(double x_step, double y_step);
 
-    // Methods for getting information from the graph
-    double sampleAt(double t) const;
+    // METHODS FOR GETTING INFORMATION FROM THE GRAPH
+
+    // Get the y-value of the graph at x.
+    //If the graph is not defined at x, return UNDEF.
+    double sampleAt(double x) const;
+
+    // Get the i:th QPointF in datapoints_.
+    // Return UNDEF-point if i is an invalid index.
     QPointF samplePoint(size_t i) const;
+
+    // Getters for range and data count
     QRectF range() const;
     QSizeF rangeX() const;
     QSizeF rangeY() const;
+    QSizeF gridSize() const;
     size_t dataCount() const;
+
+    // Return the y-value at the min/max point in datapoints.
+    // Because graph changes direction only at data points,
+    // min/max value is guaranteed to be at one of them.
     double graphMin() const;
     double graphMax() const;
 
     // Reimplemented QWidget::paintEvent
+    // that calls specialized drawing methods for LineGraph
     void paintEvent(QPaintEvent*);
 signals:
 
 protected:
-    // toLocal converts points from the graph range (x_min_max y_min_max) to screen space, widget's "local space"
+    // convert points from the graph range (x_min_max y_min_max) to screen space, widget's "local space".
+    // Essential to drawing the graph.
     QPointF toLocal(const QPointF& p);
 
-    // wratToRangeF does "real valued modulo" to keep val within the bounds of [a,b]
+    // Calculate "real valued modulo" to keep val within the range [a,b].
+    // Currently unused.
     double wrapToRangeF(double val, double range_a, double range_b);
 
-    // Painting methods for main graph elements
+    // Painting methods for main graph elements.
     void drawGrid(QPainter& p);
     void drawLine(QPainter& p);
 
@@ -62,12 +104,12 @@ private:
     double y_min_ = 0;
     double y_max_ = 100.0;
 
-    // Aspect ratio control. By default, aspect ratio is controlled excternally
-    // by other QWidgets and QLayouts.
+    // (UNIMPLEMENTED/UNUSED) Aspect ratio control.
+    // By default, aspect ratio is controlled excternally by other QWidgets and QLayouts.
     bool force_aspect_ = false;
     double aspect_xy_ = 1.0;
 
-    // Grid size variables
+    // Grid cell dimensions
     double x_step_ = 10.0;
     double y_step_ = 10.0;
 
