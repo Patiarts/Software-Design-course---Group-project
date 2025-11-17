@@ -7,3 +7,4 @@ Modify this file as appropriate for your group assignment.
 Missing docs:
 AI usage
 Work allocation plan for each member (time spent on which task? maybe?)
+- How to run the software
