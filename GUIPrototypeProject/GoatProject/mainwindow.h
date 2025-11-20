@@ -5,7 +5,7 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QTimer>
-#include "racergraph.h"
+#include "racerwidget.h"
 
 // Animation-controlling time step constants.
 // These are essential to making the RacerGraph animate
@@ -28,9 +28,8 @@ public slots:
     void onResetButtonPressed();
 
 private:
-    void addDemoPoints();
 
-    RacerGraph* racer_line_;
+    RacerWidget* racer_widget_;
 
     QPushButton* play_button_;
     bool is_playing_ = false;

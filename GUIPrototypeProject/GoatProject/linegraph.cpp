@@ -195,7 +195,7 @@ void LineGraph::drawGrid(QPainter& painter)
 
     // Draw outline
     QRect geom = geometry();
-    painter.drawRect(0,0, geom.width(), geom.height());
+    painter.drawRect(1,1, geom.width()-1, geom.height()-1);
 
     double pos = 0.0; // Grid origin is at {0,0}.
     QPointF p1{0,0};
@@ -240,6 +240,8 @@ void LineGraph::drawGrid(QPainter& painter)
 
 void LineGraph::drawLine(QPainter& p)
 {
+    if(datapoints_.empty()) return;
+
     QPen linepen = QPen();
     linepen.setColor(line_color_);
     linepen.setWidthF(line_weight_);

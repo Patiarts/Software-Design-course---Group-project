@@ -12,12 +12,14 @@ SOURCES += \
     linegraph.cpp \
     main.cpp \
     mainwindow.cpp \
-    racergraph.cpp
+    racergraph.cpp \
+    racerwidget.cpp
 
 HEADERS += \
     linegraph.h \
     mainwindow.h \
-    racergraph.h
+    racergraph.h \
+    racerwidget.h
 
 FORMS += \
     mainwindow.ui
