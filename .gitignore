@@ -1,1 +1,7 @@
 /**build/
+
+# moc code
+moc*
+
+# executable
+a.out
