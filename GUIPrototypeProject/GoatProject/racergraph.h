@@ -23,17 +23,27 @@
 
 class RacerGraph : public LineGraph
 {
+    Q_OBJECT
 public:
     RacerGraph(QWidget* parent = nullptr);
+
 
     // Calculate new racer position based on it's speed and time step since last update.
     // Handles the animation of the racer dot.
     void updateRacer(double delta, double speed_multiplier);
     void setRacerToStart();
 
+    float racerSpeed() const;
+    float totalDistance() const;
+    float racerDistance() const;
+    float racerProgress() const;
+
     // Reimplementing QWidget::paintEvent and QWidget::resizeEvent.
     void paintEvent(QPaintEvent*);
     void resizeEvent(QResizeEvent* e);
+
+signals:
+    void racerReachedEnd();
 
 private:
     // Additional painter method for drawing the racer_point_.
@@ -42,6 +52,7 @@ private:
     // Simple utility methods for calculating important information about QPointFs.
     static QPointF norm(const QPointF& p);
     static double len(const QPointF& p);
+    static double dist(const QPointF& a, const QPointF& b);
 
     /*
         The racing point is represented as a point and a speed.

@@ -14,12 +14,25 @@ public:
 
     void paintEvent(QPaintEvent* e);
 
-public slots:
     void doTimeStep(float delta, float speed_mult);
     void restart();
 
+public slots:
+
+signals:
+    void cityChoiceChanged(RacerWidget* source, QString& city_name);
+    void racerAtEnd(RacerWidget* source);
+    void closeButtonPressed(RacerWidget* source);
+
+private slots:
+    inline void onCityBoxTextChanged(QString& city_name) { emit cityChoiceChanged(this, city_name); }
+    inline void onRacerReachedEnd() { emit racerAtEnd(this); }
+    inline void onCloseButtonPressed() { emit closeButtonPressed(this); }
+
+
 private:
     void addDemoPoints();
+
 
     // Subwidgets
     QComboBox* city_box_ = nullptr;

@@ -1,5 +1,6 @@
 #include <QHBoxLayout>
 #include <QGridLayout>
+#include <QPushButton>
 #include "racerwidget.h"
 
 RacerWidget::RacerWidget(QWidget *parent)
@@ -11,29 +12,45 @@ RacerWidget::RacerWidget(QWidget *parent)
     QGridLayout* grid = new QGridLayout(this);
     hbox->addLayout(grid);
 
-    QLabel* city_label = new QLabel(this);
-    city_label->setText("City:");
-    grid->addWidget(city_label, 0, 0);
-
     city_box_ = new QComboBox(this);
     city_box_->addItem("Test");
     city_box_->addItem("Zest");
-    grid->addWidget(city_box_, 0, 1);
+    city_box_->addItem("Nest");
+    city_box_->addItem("Best");
+    city_box_->addItem("Rest");
+    city_box_->addItem("Lest");
+    city_box_->addItem("Pest");
+    city_box_->addItem("Jest");
+    city_box_->addItem("West");
+    city_box_->addItem("Fest");
+    city_box_->addItem("Vest");
+    //connect(city_box_, &QComboBox::currentTextChanged, this, &RacerWidget::onCityBoxTextChanged);
+    grid->addWidget(city_box_, 0, 0, 1, 2);
 
     race_pos_label_ = new QLabel(this);
+    race_pos_label_->setFont(QFont("", 50));
     race_pos_label_->setText("1st");
-    grid->addWidget(race_pos_label_, 1, 0, 2, 1);
+    grid->addWidget(race_pos_label_, 1, 0, 1, 2);
 
     QLabel* speed_title_label = new QLabel(this);
     speed_title_label->setText("Speed:");
-    grid->addWidget(speed_title_label, 1, 1);
+    grid->addWidget(speed_title_label, 2, 0);
 
     speed_label_ = new QLabel(this);
     speed_label_->setText("100.0");
     grid->addWidget(speed_label_, 2, 1);
 
+    grid->setRowStretch(3,1);
+
     racer_graph_ = new RacerGraph(this);
+    connect(racer_graph_, &RacerGraph::racerReachedEnd, this, &RacerWidget::onRacerReachedEnd);
     hbox->addWidget(racer_graph_,1);
+
+    QPushButton* close_button = new QPushButton(this);
+    close_button->setText("X");
+    close_button->setFixedSize(25,25);
+    connect(close_button, &QPushButton::pressed, this, &RacerWidget::onCloseButtonPressed);
+    hbox->addWidget(close_button,0, Qt::AlignTop);
 
     addDemoPoints();
 }
@@ -42,15 +59,18 @@ void RacerWidget::paintEvent(QPaintEvent* e)
 {
     QPainter painter = QPainter(this);
     QPen pen = QPen();
-    pen.setColor(0x012345);
-    pen.setWidth(5);
-    painter.drawRoundedRect(1,1,geometry().width()-1, geometry().height()-1, 10,10);
+    pen.setColor(0x888888);
+    pen.setWidth(2);
+    painter.setPen(pen);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.drawRoundedRect(2,2,geometry().width()-3, geometry().height()-3, 10,10);
     QWidget::paintEvent(e);
 }
 
 void RacerWidget::doTimeStep(float delta, float speed_mult)
 {
     racer_graph_->updateRacer(delta, speed_mult);
+    speed_label_->setText(QString::number(racer_graph_->racerProgress()));
 }
 
 void RacerWidget::restart()
@@ -73,6 +93,6 @@ void RacerWidget::addDemoPoints()
         //new_demo_points.push_back(random_point);
     }
 
-    racer_graph_->fitGraph(10,10);
+    racer_graph_->fitGraph(0, 10);
     //racer_line_->resetData(&new_demo_points);
 }

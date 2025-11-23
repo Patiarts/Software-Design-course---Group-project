@@ -258,7 +258,7 @@ void LineGraph::drawLine(QPainter& p)
     }
 }
 
-QPointF LineGraph::toLocal(const QPointF &p)
+QPointF LineGraph::toLocal(const QPointF &p) const
 {
     // "normalize" x and y. If these values are in the range [0,1], then
     // x and y are within the visible range of the graph. Otherwise, they are not.

@@ -79,7 +79,7 @@ signals:
 protected:
     // convert points from the graph range (x_min_max y_min_max) to screen space, widget's "local space".
     // Essential to drawing the graph.
-    QPointF toLocal(const QPointF& p);
+    QPointF toLocal(const QPointF& p) const;
 
     // Calculate "real valued modulo" to keep val within the range [a,b].
     // Currently unused.
