@@ -5,6 +5,8 @@
 #include <QPushButton>
 #include <QSlider>
 #include <QTimer>
+#include <QVBoxLayout>
+#include <vector>
 #include "racerwidget.h"
 
 // Animation-controlling time step constants.
@@ -24,20 +26,27 @@ public:
 
 public slots:
     void onTimerTimeout();
+    void onAddRacerPressed();
     void onPlayButtonPressed();
     void onResetButtonPressed();
+    void onCloseRacerPressed(RacerWidget* source);
 
 private:
+    void reset(bool new_points = false);
+    void fitRacerGraphs();
 
-    RacerWidget* racer_widget_;
+    QWidget* central_ = nullptr;
+    std::vector<RacerWidget*> racer_widgets_ = {};
+    QVBoxLayout* racers_vbox_ = nullptr;
+    QPushButton* add_racer_button_ = nullptr;
 
-    QPushButton* play_button_;
+    QPushButton* play_button_ = nullptr;
     bool is_playing_ = false;
 
-    QSlider* speed_slider_;
+    QSlider* speed_slider_ = nullptr;
     const int MIN_SLIDER_VAL = 1;
     const int MAX_SLIDER_VAL = 50;
 
-    QTimer* timer_;
+    QTimer* timer_ = nullptr;
 };
 #endif // MAINWINDOW_H

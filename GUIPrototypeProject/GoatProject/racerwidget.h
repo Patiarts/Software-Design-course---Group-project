@@ -15,7 +15,10 @@ public:
     void paintEvent(QPaintEvent* e);
 
     void doTimeStep(float delta, float speed_mult);
+    void newDemoPoints();
     void restart();
+
+    RacerGraph* graph();
 
 public slots:
 
@@ -29,10 +32,10 @@ private slots:
     inline void onRacerReachedEnd() { emit racerAtEnd(this); }
     inline void onCloseButtonPressed() { emit closeButtonPressed(this); }
 
-
 private:
-    void addDemoPoints();
+    const QString POS_TEXTS[4] = {"st","nd","rd","th"};
 
+    void addDemoPoints();
 
     // Subwidgets
     QComboBox* city_box_ = nullptr;

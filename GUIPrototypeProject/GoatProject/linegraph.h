@@ -36,6 +36,7 @@ public:
 
     // Control visible range of graph
     void setRange(double x_min, double x_max, double y_min, double y_max);
+    void setRange(QRectF range);
     void setRangeX(double x_min, double x_max);
     void setRangeY(double y_min, double y_max);
 
@@ -70,6 +71,10 @@ public:
     // min/max value is guaranteed to be at one of them.
     double graphMin() const;
     double graphMax() const;
+
+    // Finds not the visible range of the graph, but
+    // the minimum bounding rect that contains all the datapoints.
+    QRectF graphBounds() const;
 
     // Reimplemented QWidget::paintEvent
     // that calls specialized drawing methods for LineGraph

@@ -32,6 +32,7 @@ public:
     // Handles the animation of the racer dot.
     void updateRacer(double delta, double speed_multiplier);
     void setRacerToStart();
+    void setRacerSpeed();
 
     float racerSpeed() const;
     float totalDistance() const;

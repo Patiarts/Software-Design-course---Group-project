@@ -28,7 +28,7 @@ RacerWidget::RacerWidget(QWidget *parent)
     grid->addWidget(city_box_, 0, 0, 1, 2);
 
     race_pos_label_ = new QLabel(this);
-    race_pos_label_->setFont(QFont("", 50));
+    race_pos_label_->setFont(QFont("", 20));
     race_pos_label_->setText("1st");
     grid->addWidget(race_pos_label_, 1, 0, 1, 2);
 
@@ -37,7 +37,9 @@ RacerWidget::RacerWidget(QWidget *parent)
     grid->addWidget(speed_title_label, 2, 0);
 
     speed_label_ = new QLabel(this);
-    speed_label_->setText("100.0");
+    speed_label_->setNum(100.0);
+    speed_label_->setMinimumWidth(30);
+    speed_label_->setMaximumWidth(30);
     grid->addWidget(speed_label_, 2, 1);
 
     grid->setRowStretch(3,1);
@@ -70,13 +72,22 @@ void RacerWidget::paintEvent(QPaintEvent* e)
 void RacerWidget::doTimeStep(float delta, float speed_mult)
 {
     racer_graph_->updateRacer(delta, speed_mult);
-    speed_label_->setText(QString::number(racer_graph_->racerProgress()));
+    speed_label_->setNum(racer_graph_->racerProgress());
+}
+
+void RacerWidget::newDemoPoints()
+{
+    addDemoPoints();
 }
 
 void RacerWidget::restart()
 {
-    addDemoPoints();
     racer_graph_->setRacerToStart();
+}
+
+RacerGraph *RacerWidget::graph()
+{
+    return racer_graph_;
 }
 
 void RacerWidget::addDemoPoints()
@@ -84,6 +95,8 @@ void RacerWidget::addDemoPoints()
     // std::vector<QPointF> new_demo_points = {};
     // new_demo_points.reserve(25);
     racer_graph_->resetData();
+    racer_graph_->addDataPoint({0, 25});
+    racer_graph_->addDataPoint({100,25});
 
     QPointF random_point = {0.0, 0.0};
     for(int i = 0; i < 25; i++){
@@ -93,6 +106,7 @@ void RacerWidget::addDemoPoints()
         //new_demo_points.push_back(random_point);
     }
 
-    racer_graph_->fitGraph(0, 10);
+    racer_graph_->fitGraph();
+    racer_graph_->setRacerToStart();
     //racer_line_->resetData(&new_demo_points);
 }

@@ -2,36 +2,40 @@
 #include <QVBoxLayout>
 #include <ctime>
 #include "mainwindow.h"
-#include "racergraph.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
     resize(800, 300);
 
-    QWidget* central = new QWidget(this);
-    setCentralWidget(central);
-    QVBoxLayout* vbox = new QVBoxLayout(central);
-    QHBoxLayout* hbox = new QHBoxLayout(central);
+    central_ = new QWidget(this);
+    setCentralWidget(central_);
+    QVBoxLayout* vbox = new QVBoxLayout(central_);
+    QHBoxLayout* hbox = new QHBoxLayout(central_);
     vbox->addLayout(hbox);
 
-    play_button_ = new QPushButton(central);
+    play_button_ = new QPushButton(central_);
     hbox->addWidget(play_button_);
     play_button_->setText("Play");
     connect(play_button_, &QPushButton::pressed, this, &MainWindow::onPlayButtonPressed);
 
-    QPushButton* reset_button = new QPushButton(central);
+    QPushButton* reset_button = new QPushButton(central_);
     hbox->addWidget(reset_button);
     reset_button->setText("Reset");
     connect(reset_button, &QPushButton::pressed, this, &MainWindow::onResetButtonPressed);
 
-    speed_slider_ = new QSlider(Qt::Orientation::Horizontal, central);
+    speed_slider_ = new QSlider(Qt::Orientation::Horizontal, central_);
     hbox->addWidget(speed_slider_, 1);
     speed_slider_->setRange(MIN_SLIDER_VAL, MAX_SLIDER_VAL);
     speed_slider_->setValue(10);
 
-    racer_widget_ = new RacerWidget(central);
-    vbox->addWidget(racer_widget_, 1);
+    racers_vbox_ = new QVBoxLayout(central_);
+    vbox->addLayout(racers_vbox_);
+
+    add_racer_button_ = new QPushButton;
+    add_racer_button_->setText("Add city");
+    connect(add_racer_button_, &QPushButton::pressed, this, &MainWindow::onAddRacerPressed);
+    vbox->addWidget(add_racer_button_);
 
     timer_ = new QTimer(this);
     timer_->setInterval(10);
@@ -47,13 +51,24 @@ MainWindow::~MainWindow() {}
 void MainWindow::onTimerTimeout()
 {
     double speed_mult = (double) speed_slider_->value() / 10.0;
-    racer_widget_->doTimeStep(UPDATE_RATE_SEC, speed_mult);
+    for(RacerWidget* rw : racer_widgets_){
+        rw->doTimeStep(UPDATE_RATE_SEC, speed_mult);
+    }
     update();
+}
+
+void MainWindow::onAddRacerPressed()
+{
+    RacerWidget* new_racer = new RacerWidget(central_);
+    racer_widgets_.push_back(new_racer);
+    racers_vbox_->addWidget(new_racer);
+    connect(new_racer, &RacerWidget::closeButtonPressed, this, &MainWindow::onCloseRacerPressed);
+    reset();
 }
 
 void MainWindow::onPlayButtonPressed()
 {
-    if(is_playing_){
+    if(is_playing_ || racer_widgets_.empty()){
         play_button_->setText("Play");
         timer_->stop();
     }
@@ -66,9 +81,51 @@ void MainWindow::onPlayButtonPressed()
 
 void MainWindow::onResetButtonPressed()
 {
+    reset(true);
+}
+
+void MainWindow::onCloseRacerPressed(RacerWidget *source)
+{
+    std::vector<RacerWidget*>::iterator to_go = std::find(racer_widgets_.begin(), racer_widgets_.end(), source);
+    if(to_go == racer_widgets_.end()) return;
+    racer_widgets_.erase(to_go);
+    racers_vbox_->removeWidget(source);
+    source->hide();
+    source->deleteLater();
+    reset();
+}
+
+void MainWindow::reset(bool new_points)
+{
     timer_->stop();
     play_button_->setText("Play");
     is_playing_ = false;
-    racer_widget_->restart();
+    for(RacerWidget* rw : racer_widgets_){
+        if(new_points) rw->newDemoPoints();
+    }
+    fitRacerGraphs();
+    for(RacerWidget* rw : racer_widgets_){
+        rw->restart();
+    }
     update();
+}
+
+void MainWindow::fitRacerGraphs()
+{
+    if(racer_widgets_.empty()) return;
+
+    QRectF max_range = racer_widgets_[0]->graph()->graphBounds();
+
+    for(RacerWidget* rw : racer_widgets_)
+    {
+        QRectF rw_range = rw->graph()->graphBounds();
+        if(rw_range.x() < max_range.x()) max_range.moveLeft(rw_range.x());
+        if(rw_range.y() < max_range.y()) max_range.moveTop(rw_range.y());
+        if(rw_range.width() > max_range.width()) max_range.setWidth(rw_range.width());
+        if(rw_range.height() > max_range.height()) max_range.setHeight(rw_range.height());
+    }
+    for(RacerWidget* rw : racer_widgets_)
+    {
+        rw->graph()->setRange(max_range);
+    }
 }
