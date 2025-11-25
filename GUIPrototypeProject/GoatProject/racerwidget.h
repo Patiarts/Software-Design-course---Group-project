@@ -19,6 +19,8 @@ public:
     void restart();
 
     RacerGraph* graph();
+    int pos() const;
+    void setPos(int new_pos);
 
 public slots:
 
@@ -33,8 +35,7 @@ private slots:
     inline void onCloseButtonPressed() { emit closeButtonPressed(this); }
 
 private:
-    const QString POS_TEXTS[4] = {"st","nd","rd","th"};
-
+    void updatePosText();
     void addDemoPoints();
 
     // Subwidgets
@@ -42,6 +43,8 @@ private:
     QLabel* race_pos_label_ = nullptr;
     QLabel* speed_label_ = nullptr;
     RacerGraph* racer_graph_ = nullptr;
+
+    int race_pos_ = 1;
 };
 
 #endif // RACERWIDGET_H

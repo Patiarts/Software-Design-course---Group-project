@@ -85,9 +85,37 @@ void RacerWidget::restart()
     racer_graph_->setRacerToStart();
 }
 
+
 RacerGraph *RacerWidget::graph()
 {
     return racer_graph_;
+}
+
+int RacerWidget::pos() const
+{
+    return race_pos_;
+}
+
+void RacerWidget::setPos(int new_pos)
+{
+    race_pos_ = new_pos;
+    updatePosText();
+}
+
+void RacerWidget::updatePosText()
+{
+    QString new_text = "";
+    switch(race_pos_){
+    case 1:
+        new_text = "1st"; break;
+    case 2:
+        new_text = "2nd"; break;
+    case 3:
+        new_text = "3rd"; break;
+    default:
+        new_text = QString::number(race_pos_) + "th";
+    }
+    race_pos_label_->setText(new_text);
 }
 
 void RacerWidget::addDemoPoints()

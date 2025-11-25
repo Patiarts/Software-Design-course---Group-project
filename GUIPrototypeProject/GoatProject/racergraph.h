@@ -38,6 +38,7 @@ public:
     float totalDistance() const;
     float racerDistance() const;
     float racerProgress() const;
+    float racerPosX() const;
 
     // Reimplementing QWidget::paintEvent and QWidget::resizeEvent.
     void paintEvent(QPaintEvent*);

@@ -33,6 +33,7 @@ public slots:
 
 private:
     void reset(bool new_points = false);
+    void updateRacerPositions();
     void fitRacerGraphs();
 
     QWidget* central_ = nullptr;

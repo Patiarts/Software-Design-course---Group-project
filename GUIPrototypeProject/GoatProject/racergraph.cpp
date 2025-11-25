@@ -166,6 +166,11 @@ float RacerGraph::racerProgress() const
     return racerDistance() / total_distance;
 }
 
+float RacerGraph::racerPosX() const
+{
+    return racer_point_.x();
+}
+
 QPointF RacerGraph::norm(const QPointF &p)
 {
     if(p == QPointF{0.0,0.0}) return p;

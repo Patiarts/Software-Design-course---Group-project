@@ -54,6 +54,7 @@ void MainWindow::onTimerTimeout()
     for(RacerWidget* rw : racer_widgets_){
         rw->doTimeStep(UPDATE_RATE_SEC, speed_mult);
     }
+    updateRacerPositions();
     update();
 }
 
@@ -108,6 +109,17 @@ void MainWindow::reset(bool new_points)
         rw->restart();
     }
     update();
+}
+
+void MainWindow::updateRacerPositions()
+{
+    auto progressCmp = [](RacerWidget* a, RacerWidget* b)->bool
+                         { return a->graph()->racerPosX() > b->graph()->racerPosX(); };
+    std::sort(racer_widgets_.begin(), racer_widgets_.end(), progressCmp);
+
+    for(size_t i = 0; i < racer_widgets_.size(); i++){
+        racer_widgets_[i]->setPos(i+1);
+    }
 }
 
 void MainWindow::fitRacerGraphs()
