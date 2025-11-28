@@ -32,7 +32,7 @@ public:
     // Handles the animation of the racer dot.
     void updateRacer(double delta, double speed_multiplier);
     void setRacerToStart();
-    void setRacerSpeed();
+    void setRacerSpeed(double new_speed);
 
     float racerSpeed() const;
     float totalDistance() const;
@@ -77,7 +77,7 @@ private:
     size_t straight_ix1_ = 0;
     size_t straight_ix2_ = 1;
 
-    // Used to stop the racer_point_ from moving out of bounds (incomplete implementation)
+    // Track race progress
     bool racer_at_start_ = true;
     bool racer_at_end_ = false;
 

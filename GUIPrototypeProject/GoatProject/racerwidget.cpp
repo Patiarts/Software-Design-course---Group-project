@@ -13,18 +13,7 @@ RacerWidget::RacerWidget(QWidget *parent)
     hbox->addLayout(grid);
 
     city_box_ = new QComboBox(this);
-    city_box_->addItem("Test");
-    city_box_->addItem("Zest");
-    city_box_->addItem("Nest");
-    city_box_->addItem("Best");
-    city_box_->addItem("Rest");
-    city_box_->addItem("Lest");
-    city_box_->addItem("Pest");
-    city_box_->addItem("Jest");
-    city_box_->addItem("West");
-    city_box_->addItem("Fest");
-    city_box_->addItem("Vest");
-    //connect(city_box_, &QComboBox::currentTextChanged, this, &RacerWidget::onCityBoxTextChanged);
+    connect(city_box_, &QComboBox::currentTextChanged, this, &RacerWidget::onCityBoxTextChanged);
     grid->addWidget(city_box_, 0, 0, 1, 2);
 
     race_pos_label_ = new QLabel(this);
@@ -71,6 +60,10 @@ void RacerWidget::paintEvent(QPaintEvent* e)
 
 void RacerWidget::doTimeStep(float delta, float speed_mult)
 {
+    if(racer_graph_->dataCount() < 2){
+        speed_label_->setText("NO DATA!");
+        return;
+    }
     racer_graph_->updateRacer(delta, speed_mult);
     speed_label_->setNum(racer_graph_->racerProgress());
 }
@@ -80,9 +73,53 @@ void RacerWidget::newDemoPoints()
     addDemoPoints();
 }
 
+void RacerWidget::addCityOption(const QString &new_option)
+{
+    city_box_->addItem(new_option);
+}
+
+void RacerWidget::addCityOptions(const QStringList& options)
+{
+    city_box_->addItems(options);
+}
+
+QString RacerWidget::chosenCity() const
+{
+    return city_box_->currentText();
+}
+
 void RacerWidget::restart()
 {
     racer_graph_->setRacerToStart();
+}
+
+bool RacerWidget::setTemperatureData(const std::vector<double> &datapoints)
+{
+    // Weather data should have 24 values.
+    if(datapoints.size() != 24){
+        racer_graph_->resetData();
+        return false;
+    }
+
+    // Set graph horizontal range to [0,24].
+    racer_graph_->setRangeX(0,24);
+    // Set graph grid to reflect 1 hour horizontally and 5 degrees vertically.
+    racer_graph_->setGridSize(1.0, 5.0);
+
+    // Transform datapoints into a vector of QPointFs. We assume the data is in order.
+    std::vector<QPointF> fpoints = {};
+    fpoints.reserve(24);
+    for(size_t i = 0; i < datapoints.size(); i++){
+        fpoints.push_back( {(double)i , datapoints[i]} );
+    }
+
+    racer_graph_->resetData(&fpoints);
+    return true;
+}
+
+void RacerWidget::setRacerSpeed(double speed)
+{
+    racer_graph_->setRacerSpeed(speed);
 }
 
 

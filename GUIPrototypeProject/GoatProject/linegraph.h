@@ -121,7 +121,7 @@ private:
     // Line weight and color stuff
     QRgb line_color_ = 0xFF5511;
     double line_weight_ = 2.0;
-    QRgb grid_color_ = 0x888888;
+    QRgb grid_color_ = 0xAAAAAA;
     double grid_weight_ = 1.0;
 };
 

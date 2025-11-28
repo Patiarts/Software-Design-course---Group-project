@@ -127,6 +127,11 @@ void RacerGraph::setRacerToStart()
     racer_at_end_ = false;
 }
 
+void RacerGraph::setRacerSpeed(double new_speed)
+{
+    racer_speed_ = new_speed;
+}
+
 float RacerGraph::racerSpeed() const
 {
     return racer_speed_;
@@ -163,6 +168,8 @@ float RacerGraph::racerProgress() const
     if(dataCount() < 2) return 1.0;
     float total_distance = totalDistance();
     if(total_distance == 0) return 1.0;
+    if(racer_at_end_) return 1.0;
+    if(racer_at_start_) return 0.0;
     return racerDistance() / total_distance;
 }
 

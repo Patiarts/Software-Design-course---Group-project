@@ -6,7 +6,7 @@
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
 {
-    resize(800, 300);
+    resize(800, 500);
 
     central_ = new QWidget(this);
     setCentralWidget(central_);
@@ -29,6 +29,10 @@ MainWindow::MainWindow(QWidget *parent)
     speed_slider_->setRange(MIN_SLIDER_VAL, MAX_SLIDER_VAL);
     speed_slider_->setValue(10);
 
+    date_chooser_ = new DateChoiceWidget(central_);
+    hbox->addWidget(date_chooser_);
+    connect(date_chooser_, &DateChoiceWidget::dateChanged, this, &MainWindow::onDateChanged);
+
     racers_vbox_ = new QVBoxLayout(central_);
     vbox->addLayout(racers_vbox_);
 
@@ -36,9 +40,10 @@ MainWindow::MainWindow(QWidget *parent)
     add_racer_button_->setText("Add city");
     connect(add_racer_button_, &QPushButton::pressed, this, &MainWindow::onAddRacerPressed);
     vbox->addWidget(add_racer_button_);
+    vbox->addStretch(1);
 
     timer_ = new QTimer(this);
-    timer_->setInterval(10);
+    timer_->setInterval(UPDATE_RATE_MS);
     timer_->setSingleShot(false);
     connect(timer_, &QTimer::timeout, this, &MainWindow::onTimerTimeout);
     timer_->stop();
@@ -47,6 +52,18 @@ MainWindow::MainWindow(QWidget *parent)
 }
 
 MainWindow::~MainWindow() {}
+
+bool MainWindow::raceIsOver() const
+{
+    bool all_at_end = true;
+    for(RacerWidget* rw : racer_widgets_){
+        if(rw->graph()->racerProgress() < 1.0){
+            all_at_end = false;
+            break;
+        }
+    }
+    return all_at_end;
+}
 
 void MainWindow::onTimerTimeout()
 {
@@ -64,12 +81,14 @@ void MainWindow::onAddRacerPressed()
     racer_widgets_.push_back(new_racer);
     racers_vbox_->addWidget(new_racer);
     connect(new_racer, &RacerWidget::closeButtonPressed, this, &MainWindow::onCloseRacerPressed);
+    connect(new_racer, &RacerWidget::cityChoiceChanged, this, &MainWindow::onCityChanged);
+    connect(new_racer, &RacerWidget::racerAtEnd, this, &MainWindow::onRacerReachedEnd);
     reset();
 }
 
 void MainWindow::onPlayButtonPressed()
 {
-    if(is_playing_ || racer_widgets_.empty()){
+    if(is_playing_ || racer_widgets_.empty() || raceIsOver()){
         play_button_->setText("Play");
         timer_->stop();
     }
@@ -96,18 +115,33 @@ void MainWindow::onCloseRacerPressed(RacerWidget *source)
     reset();
 }
 
-void MainWindow::reset(bool new_points)
+void MainWindow::onRacerReachedEnd()
+{
+
+    if(raceIsOver()){
+        is_playing_ = true;
+        onPlayButtonPressed();
+    }
+}
+
+void MainWindow::onDateChanged()
+{
+    reset();
+    emit dateSelectionChanged(date_chooser_->chosenDate());
+}
+
+void MainWindow::onCityChanged(RacerWidget *source)
+{
+    reset();
+    emit citySelectionChanged(source);
+}
+
+void MainWindow::reset(bool refresh_all)
 {
     timer_->stop();
     play_button_->setText("Play");
     is_playing_ = false;
-    for(RacerWidget* rw : racer_widgets_){
-        if(new_points) rw->newDemoPoints();
-    }
-    fitRacerGraphs();
-    for(RacerWidget* rw : racer_widgets_){
-        rw->restart();
-    }
+    if(refresh_all) emit refreshDataRequest();
     update();
 }
 

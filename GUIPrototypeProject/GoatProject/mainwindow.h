@@ -7,14 +7,15 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <vector>
+#include "datechoicewidget.h"
 #include "racerwidget.h"
 
 // Animation-controlling time step constants.
 // These are essential to making the RacerGraph animate
 // at relatively similar speeds across different refresh rates.
 // Inspired by game development experience, but not quite the same thing.
-const int UPDATE_RATE_MS_ = 10;
-const double UPDATE_RATE_SEC = (double)UPDATE_RATE_MS_ / 1000.0;
+const int UPDATE_RATE_MS = 16;
+const double UPDATE_RATE_SEC = (double)UPDATE_RATE_MS / 1000.0;
 
 class MainWindow : public QMainWindow
 {
@@ -24,12 +25,24 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
-public slots:
+    QDate chosenDate() const;
+    bool raceIsOver() const;
+
+signals:
+    void dateSelectionChanged(QDate date);
+    void citySelectionChanged(RacerWidget* source);
+    void refreshDataRequest();
+
+private slots:
     void onTimerTimeout();
     void onAddRacerPressed();
     void onPlayButtonPressed();
     void onResetButtonPressed();
     void onCloseRacerPressed(RacerWidget* source);
+    void onRacerReachedEnd();
+
+    void onDateChanged();
+    void onCityChanged(RacerWidget* source);
 
 private:
     void reset(bool new_points = false);
@@ -47,6 +60,8 @@ private:
     QSlider* speed_slider_ = nullptr;
     const int MIN_SLIDER_VAL = 1;
     const int MAX_SLIDER_VAL = 50;
+
+    DateChoiceWidget* date_chooser_ = nullptr;
 
     QTimer* timer_ = nullptr;
 };

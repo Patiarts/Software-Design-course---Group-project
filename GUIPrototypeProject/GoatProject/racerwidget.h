@@ -16,7 +16,13 @@ public:
 
     void doTimeStep(float delta, float speed_mult);
     void newDemoPoints();
+    void addCityOption(const QString& new_option);
+    void addCityOptions(const QStringList &options);
+    QString chosenCity() const;
     void restart();
+
+    bool setTemperatureData(const std::vector<double>& datapoints);
+    void setRacerSpeed(double speed);
 
     RacerGraph* graph();
     int pos() const;
@@ -25,12 +31,12 @@ public:
 public slots:
 
 signals:
-    void cityChoiceChanged(RacerWidget* source, QString& city_name);
+    void cityChoiceChanged(RacerWidget* source);
     void racerAtEnd(RacerWidget* source);
     void closeButtonPressed(RacerWidget* source);
 
 private slots:
-    inline void onCityBoxTextChanged(QString& city_name) { emit cityChoiceChanged(this, city_name); }
+    inline void onCityBoxTextChanged(const QString&) { emit cityChoiceChanged(this); }
     inline void onRacerReachedEnd() { emit racerAtEnd(this); }
     inline void onCloseButtonPressed() { emit closeButtonPressed(this); }
 
