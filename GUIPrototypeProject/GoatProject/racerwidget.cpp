@@ -65,7 +65,7 @@ void RacerWidget::doTimeStep(float delta, float speed_mult)
         return;
     }
     racer_graph_->updateRacer(delta, speed_mult);
-    speed_label_->setNum(racer_graph_->racerProgress());
+    speed_label_->setNum(racer_graph_->racerSpeed());
 }
 
 void RacerWidget::newDemoPoints()

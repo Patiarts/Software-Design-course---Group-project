@@ -79,6 +79,8 @@ public:
     // Reimplemented QWidget::paintEvent
     // that calls specialized drawing methods for LineGraph
     void paintEvent(QPaintEvent*);
+
+    void setLineColor(QRgb col);
 signals:
 
 protected:

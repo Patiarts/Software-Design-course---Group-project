@@ -315,3 +315,8 @@ void LineGraph::paintEvent(QPaintEvent *)
     drawLine(p);
 }
 
+void LineGraph::setLineColor(QRgb col)
+{
+    line_color_ = col;
+}
+

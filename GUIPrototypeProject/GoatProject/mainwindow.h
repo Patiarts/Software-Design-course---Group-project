@@ -27,6 +27,7 @@ public:
 
     QDate chosenDate() const;
     bool raceIsOver() const;
+    const std::vector<RacerWidget*>& racerWidgets() const;
 
 signals:
     void dateSelectionChanged(QDate date);
@@ -64,5 +65,13 @@ private:
     DateChoiceWidget* date_chooser_ = nullptr;
 
     QTimer* timer_ = nullptr;
+
+    // static void testGetRacerWidgets(MainWindow* mw){
+    //     const std::vector<RacerWidget*> rws = mw->racerWidgets();
+    //     for(RacerWidget* rw : rws){
+    //         rw->graph()->setLineColor(0x00FF88);
+    //     }
+    // }
 };
+
 #endif // MAINWINDOW_H

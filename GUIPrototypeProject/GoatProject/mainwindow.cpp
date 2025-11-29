@@ -65,6 +65,11 @@ bool MainWindow::raceIsOver() const
     return all_at_end;
 }
 
+const std::vector<RacerWidget *> &MainWindow::racerWidgets() const
+{
+    return racer_widgets_;
+}
+
 void MainWindow::onTimerTimeout()
 {
     double speed_mult = (double) speed_slider_->value() / 10.0;
@@ -128,6 +133,7 @@ void MainWindow::onDateChanged()
 {
     reset();
     emit dateSelectionChanged(date_chooser_->chosenDate());
+    // testGetRacerWidgets(this);
 }
 
 void MainWindow::onCityChanged(RacerWidget *source)
@@ -141,12 +147,20 @@ void MainWindow::reset(bool refresh_all)
     timer_->stop();
     play_button_->setText("Play");
     is_playing_ = false;
+    for(RacerWidget* rw : racer_widgets_){
+        rw->restart();
+    }
+    fitRacerGraphs();
     if(refresh_all) emit refreshDataRequest();
     update();
 }
 
 void MainWindow::updateRacerPositions()
 {
+    // Racer positions are determined based on their x-coordinate only.
+    // There is the option to track this based on completion progress (by calling racerProgress()),
+    // but this results in unchanging positions in the race, as every racer progresses
+    // at a constant rate.
     auto progressCmp = [](RacerWidget* a, RacerWidget* b)->bool
                          { return a->graph()->racerPosX() > b->graph()->racerPosX(); };
     std::sort(racer_widgets_.begin(), racer_widgets_.end(), progressCmp);
