@@ -103,6 +103,7 @@ void RacerGraph::updateRacer(double delta, double speed_multiplier)
         if(straight_ix2_ == dataCount()){
             racer_at_end_ = true;
             racer_point_ = toLocal(samplePoint(dataCount()-1));
+            emit racerReachedEnd();
             return;
         }
 
@@ -126,6 +127,57 @@ void RacerGraph::setRacerToStart()
     racer_at_end_ = false;
 }
 
+void RacerGraph::setRacerSpeed(double new_speed)
+{
+    racer_speed_ = new_speed;
+}
+
+float RacerGraph::racerSpeed() const
+{
+    return racer_speed_;
+}
+
+float RacerGraph::totalDistance() const
+{
+    if(dataCount() < 2) return 0.0;
+
+    float total_distance = 0.0;
+    for(size_t i = 0; i < dataCount()-1; i++){
+        total_distance += dist(toLocal(samplePoint(i)), toLocal(samplePoint(i+1)));
+    }
+    return total_distance;
+}
+
+float RacerGraph::racerDistance() const
+{
+    if(dataCount() < 2) return 0.0;
+
+    float total_distance = 0.0;
+
+    for(size_t i = 0; i < straight_ix1_; i++){
+        total_distance += dist(toLocal(samplePoint(i)), toLocal(samplePoint(i+1)));
+    }
+
+    total_distance += dist(racer_point_, toLocal(samplePoint(straight_ix1_)));
+
+    return total_distance;
+}
+
+float RacerGraph::racerProgress() const
+{
+    if(dataCount() < 2) return 1.0;
+    float total_distance = totalDistance();
+    if(total_distance == 0) return 1.0;
+    if(racer_at_end_) return 1.0;
+    if(racer_at_start_) return 0.0;
+    return racerDistance() / total_distance;
+}
+
+float RacerGraph::racerPosX() const
+{
+    return racer_point_.x();
+}
+
 QPointF RacerGraph::norm(const QPointF &p)
 {
     if(p == QPointF{0.0,0.0}) return p;
@@ -135,4 +187,9 @@ QPointF RacerGraph::norm(const QPointF &p)
 double RacerGraph::len(const QPointF &p)
 {
     return std::sqrt(p.x() * p.x() + p.y() * p.y());
+}
+
+double RacerGraph::dist(const QPointF &a, const QPointF &b)
+{
+    return len(a-b);
 }

@@ -71,6 +71,14 @@ void LineGraph::setRange(double x_min, double x_max, double y_min, double y_max)
     y_max_ = y_max;
 }
 
+void LineGraph::setRange(QRectF range)
+{
+    x_min_ = range.x();
+    x_max_ = range.width();
+    y_min_ = range.y();
+    y_max_ = range.height();
+}
+
 void LineGraph::setRangeX(double x_min, double x_max)
 {
     x_min_ = x_min;
@@ -186,6 +194,16 @@ double LineGraph::graphMax() const
     return max_y;
 }
 
+QRectF LineGraph::graphBounds() const
+{
+    if(datapoints_.empty()) return {UNDEF, UNDEF, UNDEF, UNDEF};
+    double x_min = datapoints_.front().x();
+    double x_max = datapoints_.back().x();
+    double y_min = graphMin();
+    double y_max = graphMax();
+    return {x_min, y_min, x_max, y_max};
+}
+
 void LineGraph::drawGrid(QPainter& painter)
 {
     QPen gridpen = QPen();
@@ -195,7 +213,7 @@ void LineGraph::drawGrid(QPainter& painter)
 
     // Draw outline
     QRect geom = geometry();
-    painter.drawRect(0,0, geom.width(), geom.height());
+    painter.drawRect(1,1, geom.width()-1, geom.height()-1);
 
     double pos = 0.0; // Grid origin is at {0,0}.
     QPointF p1{0,0};
@@ -240,6 +258,8 @@ void LineGraph::drawGrid(QPainter& painter)
 
 void LineGraph::drawLine(QPainter& p)
 {
+    if(datapoints_.empty()) return;
+
     QPen linepen = QPen();
     linepen.setColor(line_color_);
     linepen.setWidthF(line_weight_);
@@ -252,11 +272,11 @@ void LineGraph::drawLine(QPainter& p)
         // Each point pair must be converted to screen space by toLocal.
         p1 = toLocal(datapoints_[i]);
         p2 = toLocal(datapoints_[i+1]);
-        p.drawLine(p1,p2);
+        p.drawLine(p1,p2);       
     }
 }
 
-QPointF LineGraph::toLocal(const QPointF &p)
+QPointF LineGraph::toLocal(const QPointF &p) const
 {
     // "normalize" x and y. If these values are in the range [0,1], then
     // x and y are within the visible range of the graph. Otherwise, they are not.
@@ -293,5 +313,10 @@ void LineGraph::paintEvent(QPaintEvent *)
     p.setRenderHint(QPainter::Antialiasing);
     drawGrid(p);
     drawLine(p);
+}
+
+void LineGraph::setLineColor(QRgb col)
+{
+    line_color_ = col;
 }
 

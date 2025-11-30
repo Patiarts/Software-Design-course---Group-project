@@ -36,6 +36,7 @@ public:
 
     // Control visible range of graph
     void setRange(double x_min, double x_max, double y_min, double y_max);
+    void setRange(QRectF range);
     void setRangeX(double x_min, double x_max);
     void setRangeY(double y_min, double y_max);
 
@@ -71,15 +72,21 @@ public:
     double graphMin() const;
     double graphMax() const;
 
+    // Finds not the visible range of the graph, but
+    // the minimum bounding rect that contains all the datapoints.
+    QRectF graphBounds() const;
+
     // Reimplemented QWidget::paintEvent
     // that calls specialized drawing methods for LineGraph
     void paintEvent(QPaintEvent*);
+
+    void setLineColor(QRgb col);
 signals:
 
 protected:
     // convert points from the graph range (x_min_max y_min_max) to screen space, widget's "local space".
     // Essential to drawing the graph.
-    QPointF toLocal(const QPointF& p);
+    QPointF toLocal(const QPointF& p) const;
 
     // Calculate "real valued modulo" to keep val within the range [a,b].
     // Currently unused.
@@ -116,7 +123,7 @@ private:
     // Line weight and color stuff
     QRgb line_color_ = 0xFF5511;
     double line_weight_ = 2.0;
-    QRgb grid_color_ = 0x888888;
+    QRgb grid_color_ = 0xAAAAAA;
     double grid_weight_ = 1.0;
 };
 

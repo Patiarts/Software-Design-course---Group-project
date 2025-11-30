@@ -1,7 +1,5 @@
-/**build/
+build/
 
-# moc code
-moc*
+*.pro
 
-# executable
-a.out
+.qtcreator/
