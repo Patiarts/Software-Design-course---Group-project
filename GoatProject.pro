@@ -27,7 +27,6 @@ SOURCES += \
     src/model/http-client.cpp \
     src/model/traffic.cpp \
     src/model/weather.cpp \
-    src/controller/app_controller.cpp
 
 HEADERS += \
     src/view/datechoicewidget.h \
@@ -38,7 +37,6 @@ HEADERS += \
     src/model/http-client.h \
     src/model/traffic.h \
     src/model/weather.h \
-    src/controller/app_controller.h
 
 FORMS += \
     src/view/mainwindow.ui
