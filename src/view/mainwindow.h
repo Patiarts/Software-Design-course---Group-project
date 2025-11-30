@@ -33,6 +33,7 @@ signals:
     void dateSelectionChanged(QDate date);
     void citySelectionChanged(RacerWidget* source);
     void refreshDataRequest();
+    void racerAdded(RacerWidget* racer);
 
 private slots:
     void onTimerTimeout();

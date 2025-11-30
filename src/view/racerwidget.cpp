@@ -42,8 +42,6 @@ RacerWidget::RacerWidget(QWidget *parent)
     close_button->setFixedSize(25,25);
     connect(close_button, &QPushButton::pressed, this, &RacerWidget::onCloseButtonPressed);
     hbox->addWidget(close_button,0, Qt::AlignTop);
-
-    addDemoPoints();
 }
 
 void RacerWidget::paintEvent(QPaintEvent* e)

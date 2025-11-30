@@ -1,5 +1,7 @@
 #include <QHBoxLayout>
 #include <QVBoxLayout>
+#include <QDate>
+#include <QStringList>
 #include <ctime>
 #include "mainwindow.h"
 
@@ -65,6 +67,15 @@ bool MainWindow::raceIsOver() const
     return all_at_end;
 }
 
+QDate MainWindow::chosenDate() const
+{
+    if (date_chooser_)
+    {
+        return date_chooser_->chosenDate();
+    }
+    return QDate::currentDate();
+}
+
 const std::vector<RacerWidget *> &MainWindow::racerWidgets() const
 {
     return racer_widgets_;
@@ -83,11 +94,17 @@ void MainWindow::onTimerTimeout()
 void MainWindow::onAddRacerPressed()
 {
     RacerWidget* new_racer = new RacerWidget(central_);
+    
+    // Add city selection options (cities supported by weather and traffic components)
+    QStringList cities = {"helsinki", "espoo", "vantaa", "tampere", "turku", "oulu"};
+    new_racer->addCityOptions(cities);
+    
     racer_widgets_.push_back(new_racer);
     racers_vbox_->addWidget(new_racer);
     connect(new_racer, &RacerWidget::closeButtonPressed, this, &MainWindow::onCloseRacerPressed);
     connect(new_racer, &RacerWidget::cityChoiceChanged, this, &MainWindow::onCityChanged);
     connect(new_racer, &RacerWidget::racerAtEnd, this, &MainWindow::onRacerReachedEnd);
+    emit racerAdded(new_racer);
     reset();
 }
 
