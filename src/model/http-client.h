@@ -10,6 +10,7 @@
 #include <QtCore/QObject>
 #include <QtCore/QString>
 #include <QtNetwork/QtNetwork>
+#include <QtCore/QJsonDocument>
 
 class HttpClient : public QObject
 {
