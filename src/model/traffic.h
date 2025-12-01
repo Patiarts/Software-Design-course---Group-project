@@ -13,12 +13,13 @@
 #include <QtCore/QJsonDocument>
 #include <QtCore/QObject>
 #include <QtCore/QString>
+#include <vector>
 
 // Realtime traffic speed data for a particular city
 struct TrafficData
 {
     QString city_name;
-    QVector<double> speeds;
+    std::vector<double> speeds;
     double average_speed = 0.0;
 };
 

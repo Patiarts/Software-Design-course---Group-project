@@ -79,7 +79,7 @@ void TrafficComponent::handleJson(QJsonDocument& doc)
 
     double speed_sum = 0.0;
     int speed_count = 0;
-    QVector<double> speeds;
+    std::vector<double> speeds;
 
     for (const QJsonValue& sensor_value : sensors)
     {
@@ -122,4 +122,3 @@ void TrafficComponent::handleNetworkError(const QString& error)
 {
     emit trafficError(error);
 }
-

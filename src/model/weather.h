@@ -14,15 +14,15 @@
 #include <QtCore/QJsonDocument>
 #include <QtCore/QObject>
 #include <QtCore/QString>
-#include <QtCore/QVector>
+#include <vector>
 
 // Temperature data for a particular city for a pariticular date
 struct WeatherData
 {
     QString city_name;
     QDate date;
-    QVector<QDateTime> timestamps;
-    QVector<double> temperatures;
+    std::vector<QDateTime> timestamps;
+    std::vector<double> temperatures;
 };
 
 class WeatherComponent : public HttpClient
