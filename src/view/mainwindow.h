@@ -29,11 +29,20 @@ public:
     bool raceIsOver() const;
     const std::vector<RacerWidget*>& racerWidgets() const;
 
+    /*
+     * Added by Zorhan
+     * Resets all racers to start position, fits graphs to synchronize ranges,
+     * and updates the display. This is called by the controller when new data arrives.
+     */
+    void resetRacersAndFitGraphs();
+
 signals:
     void dateSelectionChanged(QDate date);
     void citySelectionChanged(RacerWidget* source);
-    void refreshDataRequest();
+    // Added by Zorhan
+    // Signals for when a racer is added or removed from the window.
     void racerAdded(RacerWidget* racer);
+    void racerRemoved(RacerWidget* racer);
 
 private slots:
     void onTimerTimeout();
@@ -47,7 +56,7 @@ private slots:
     void onCityChanged(RacerWidget* source);
 
 private:
-    void reset(bool new_points = false);
+    void reset();
     void updateRacerPositions();
     void fitRacerGraphs();
 

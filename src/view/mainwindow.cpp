@@ -95,15 +95,13 @@ void MainWindow::onAddRacerPressed()
 {
     RacerWidget* new_racer = new RacerWidget(central_);
     
-    // Add city selection options (cities supported by weather and traffic components)
-    QStringList cities = {"helsinki", "espoo", "vantaa", "tampere", "turku", "oulu"};
-    new_racer->addCityOptions(cities);
-    
     racer_widgets_.push_back(new_racer);
     racers_vbox_->addWidget(new_racer);
     connect(new_racer, &RacerWidget::closeButtonPressed, this, &MainWindow::onCloseRacerPressed);
     connect(new_racer, &RacerWidget::cityChoiceChanged, this, &MainWindow::onCityChanged);
     connect(new_racer, &RacerWidget::racerAtEnd, this, &MainWindow::onRacerReachedEnd);
+    // Added by Zorhan
+    // Emit signal that a racer has been added to the window.
     emit racerAdded(new_racer);
     reset();
 }
@@ -123,7 +121,7 @@ void MainWindow::onPlayButtonPressed()
 
 void MainWindow::onResetButtonPressed()
 {
-    reset(true);
+    reset();
 }
 
 void MainWindow::onCloseRacerPressed(RacerWidget *source)
@@ -134,6 +132,9 @@ void MainWindow::onCloseRacerPressed(RacerWidget *source)
     racers_vbox_->removeWidget(source);
     source->hide();
     source->deleteLater();
+    // Added by Zorhan
+    // Emit signal that a racer has been removed from the window.
+    emit racerRemoved(source);
     reset();
 }
 
@@ -159,7 +160,7 @@ void MainWindow::onCityChanged(RacerWidget *source)
     emit citySelectionChanged(source);
 }
 
-void MainWindow::reset(bool refresh_all)
+void MainWindow::reset()
 {
     timer_->stop();
     play_button_->setText("Play");
@@ -168,7 +169,6 @@ void MainWindow::reset(bool refresh_all)
         rw->restart();
     }
     fitRacerGraphs();
-    if(refresh_all) emit refreshDataRequest();
     update();
 }
 
@@ -205,4 +205,23 @@ void MainWindow::fitRacerGraphs()
     {
         rw->graph()->setRange(max_range);
     }
+}
+
+// Added by Zorhan
+// Function to udpate display after new data is fetched.
+void MainWindow::resetRacersAndFitGraphs()
+{
+    if(racer_widgets_.empty()) return;
+
+    // Restart all racers
+    for(RacerWidget* rw : racer_widgets_)
+    {
+        rw->restart();
+    }
+
+    // Fit graphs to synchronize ranges
+    fitRacerGraphs();
+
+    // Update the display
+    update();
 }

@@ -118,6 +118,7 @@ bool RacerWidget::setTemperatureData(const std::vector<double> &datapoints)
 void RacerWidget::setRacerSpeed(double speed)
 {
     racer_graph_->setRacerSpeed(speed);
+    speed_label_->setNum(racer_graph_->racerSpeed());
 }
 
 
