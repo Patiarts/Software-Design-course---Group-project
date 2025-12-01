@@ -15,10 +15,10 @@ We plan to use C++ for this application. To be specific, we plan to use Qt libra
 
 Below is a rough sketch showing what components are required for the application and how they interact with each other.
 
-![Component Image](/docs/components.png)
+![Component Image](components.png)
 
 ## Figma Prototype
 
 Here's the link to the Figma prototype: [Click me](https://www.figma.com/community/file/1566803994388904756)
 
-![Figma Image](/docs/figma.jpg)
+![Figma Image](figma.jpg)
