@@ -201,6 +201,11 @@ void MainWindow::fitRacerGraphs()
         if(rw_range.width() > max_range.width()) max_range.setWidth(rw_range.width());
         if(rw_range.height() > max_range.height()) max_range.setHeight(rw_range.height());
     }
+
+    // Add a slight margin to top and bottom. (last minute change)
+    max_range.moveTop(max_range.y() - 0.5);
+    max_range.setHeight(max_range.height() +1);
+
     for(RacerWidget* rw : racer_widgets_)
     {
         rw->graph()->setRange(max_range);

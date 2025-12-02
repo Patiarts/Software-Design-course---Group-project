@@ -32,6 +32,7 @@ RacerWidget::RacerWidget(QWidget *parent)
     grid->addWidget(speed_label_, 2, 1);
 
     grid->setRowStretch(3,1);
+    grid->setSpacing(25);
 
     racer_graph_ = new RacerGraph(this);
     connect(racer_graph_, &RacerGraph::racerReachedEnd, this, &RacerWidget::onRacerReachedEnd);

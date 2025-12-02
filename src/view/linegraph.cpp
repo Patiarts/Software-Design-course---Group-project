@@ -48,6 +48,10 @@ void LineGraph::addDataPoint(QPointF p)
 
 void LineGraph::resetData(std::vector<QPointF>* new_data)
 {
+    // Make the graph a random color for joy (a last minute addition)
+    QRgb rand_col = COLOR_OPTIONS[rand()%COLOR_COUNT];
+    setLineColor(rand_col);
+
     if(new_data == nullptr){
         datapoints_.clear();
         return;
@@ -208,16 +212,28 @@ void LineGraph::drawGrid(QPainter& painter)
 {
     QPen gridpen = QPen();
     gridpen.setColor(grid_color_);
+    gridpen.setWidth(grid_weight_ +2);
+    painter.setPen(gridpen);
+
+    double pos = 0.0; // Grid origin is at {0,0}.
+    QPointF p1{0,0};
+    QPointF p2{0,0};
+    const QPointF text_gap = {2,-2}; // last minute change: draw numbers, too
+
+    // Last minute change: draw axis, too.
+    p1 = toLocal({x_min_, 0});
+    p2 = toLocal({x_max_, 0});
+    painter.drawLine(p1,p2);
+    p1 = toLocal({0, y_min_});
+    p2 = toLocal({0, y_max_});
+    painter.drawLine(p1,p2);
+
     gridpen.setWidth(grid_weight_);
     painter.setPen(gridpen);
 
     // Draw outline
     QRect geom = geometry();
     painter.drawRect(1,1, geom.width()-1, geom.height()-1);
-
-    double pos = 0.0; // Grid origin is at {0,0}.
-    QPointF p1{0,0};
-    QPointF p2{0,0};
 
     if(x_step_ <= 0.0) goto DRAW_HORIZONTAL_LINES;
 
@@ -226,6 +242,7 @@ void LineGraph::drawGrid(QPainter& painter)
         p1 = toLocal({pos, y_min_});
         p2 = toLocal({pos, y_max_});
         painter.drawLine(p1, p2);
+        painter.drawText(p1 + text_gap, QString::number(pos));
         pos -= x_step_;
     }
     pos = x_step_;
@@ -233,17 +250,19 @@ void LineGraph::drawGrid(QPainter& painter)
         p1 = toLocal({pos, y_min_});
         p2 = toLocal({pos, y_max_});
         painter.drawLine(p1, p2);
+        painter.drawText(p1 + text_gap, QString::number(pos));
         pos += x_step_;
     }
     pos = 0.0;
 
-    DRAW_HORIZONTAL_LINES:
+DRAW_HORIZONTAL_LINES:
     if(y_step_ <= 0.0) return;
 
     while(pos > y_min_){
         p1 = toLocal({x_min_, pos});
         p2 = toLocal({x_max_, pos});
         painter.drawLine(p1, p2);
+        painter.drawText(p1 + text_gap, QString::number(pos));
         pos -= y_step_;
     }
     pos = y_step_;
@@ -251,6 +270,7 @@ void LineGraph::drawGrid(QPainter& painter)
         p1 = toLocal({x_min_, pos});
         p2 = toLocal({x_max_, pos});
         painter.drawLine(p1, p2);
+        painter.drawText(p1 + text_gap, QString::number(pos));
         pos += y_step_;
     }
 

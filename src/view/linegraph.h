@@ -98,6 +98,17 @@ protected:
 
 private:
 
+    // Some random colors.
+    static const size_t COLOR_COUNT = 8;
+    static constexpr QRgb COLOR_OPTIONS[COLOR_COUNT] = {0xdb1c0a,
+                                                        0xdb730a,
+                                                        0xb2b527,
+                                                        0x40b501,
+                                                        0x00cecb,
+                                                        0x0c29ce,
+                                                        0x972ae0,
+                                                        0xce2994};
+
     /* Vector containing the points that will be graphed.
        Storing 2D-points allows the data points to be spaced non-regularly,
        unlike a list of values (not points) that assumes each time step to be the same.
