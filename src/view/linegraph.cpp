@@ -288,7 +288,7 @@ QPointF LineGraph::toLocal(const QPointF &p) const
     // Scaling the normalized x and y by the current dimensions of the widget.
     QRect geom = geometry();
     double x_local = x_norm * geom.width();
-    double y_local = y_norm * geom.height();
+    double y_local = geom.height() - y_norm * geom.height();
 
     // This process yields x and y values relative to the size of the widget.
     return QPointF{x_local, y_local};
