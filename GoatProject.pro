@@ -18,9 +18,9 @@ UI_DIR = build/ui
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    src/main.cpp \
     src/view/datechoicewidget.cpp \
     src/view/linegraph.cpp \
-    src/view/main.cpp \
     src/view/mainwindow.cpp \
     src/view/racergraph.cpp \
     src/view/racerwidget.cpp \
