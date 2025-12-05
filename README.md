@@ -84,6 +84,11 @@ In this case,
 ./build/GoatProject
 ```
 
+# Screenshot
+As required in the TA meeting.
+
+![Imgae](docs/image.png)
+
 # AI Usage
 
 ## Model
